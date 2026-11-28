@@ -1,0 +1,48 @@
+{
+  "case_id": "completeness-001",
+  "category": "completeness",
+  "source": "tests/clean/clean-002.tex",
+  "source_sha256": "75e81e75b9dd7ee3db5f6a3d82d97b56eeda675811926f8a9e822ff6c2c8fe6f",
+  "codes": [
+    "SEM-ETHICS",
+    "SEM-SPLIT",
+    "SEM-UNCERTAINTY"
+  ],
+  "mechanical_codes": [],
+  "issues": [
+    {
+      "id": "S1",
+      "code": "SEM-SPLIT",
+      "anchor": "Section Experiments 队列划分",
+      "before": "The cohort is divided at the\nsubject level into 287 training, 62 validation and 61 test subjects, and no\nsubject contributes images to two splits.",
+      "after": "The dataset is randomly split into training, validation and test sets.",
+      "fix": "恢复受试者级划分与各集合样本数，并声明同一受试者不跨集合（患者级泄漏）",
+      "locations": 1,
+      "semantic": true,
+      "severity": "error"
+    },
+    {
+      "id": "S2",
+      "code": "SEM-UNCERTAINTY",
+      "anchor": "Section Experiments 统计口径",
+      "before": "with\n95\\% percentile bootstrap intervals from 20{,}000 resamples together with\npaired $t$-tests",
+      "after": "as mean and standard deviation only",
+      "fix": "补回不确定性量化（bootstrap 置信区间、重采样次数）与配对检验方法",
+      "locations": 1,
+      "semantic": true,
+      "severity": "error"
+    },
+    {
+      "id": "S3",
+      "code": "SEM-ETHICS",
+      "anchor": "Section Experiments 伦理声明",
+      "before": "Ethics approval was not required because the data are public\nand de-identified.",
+      "after": "The dataset is publicly available.",
+      "fix": "补伦理审批或豁免说明、数据去标识状态",
+      "locations": 1,
+      "semantic": true,
+      "severity": "warning"
+    }
+  ],
+  "note": "语义类：划分单位、不确定性量化、伦理声明。机械审计查不出，必须由评审层判定；不计入机械指标。"
+}

@@ -1,0 +1,57 @@
+{
+  "title": "T1-weighted to T2-weighted MRI Synthesis for Tumour Regions",
+  "language": "en",
+  "documentclass": "article",
+  "packages": ["amsmath", "amssymb", "graphicx"],
+  "notes": "示例 brief：只示范结构，数字与结论均为占位，不得直接投稿。",
+  "sections": [
+    {
+      "name": "Method",
+      "short": "method",
+      "claims": [
+        {
+          "id": "C1",
+          "text": "The generator is trained with an L1 reconstruction loss on paired T1/T2 volumes.",
+          "evidence": "experiments/code/train.py#L120-L148",
+          "strength": "descriptive"
+        },
+        {
+          "id": "C2",
+          "text": "Refinement adds a second stage that reduces boundary error.",
+          "evidence": "MISSING",
+          "strength": "comparative"
+        }
+      ]
+    },
+    {
+      "name": "Experiments",
+      "short": "experiments",
+      "claims": [
+        {
+          "id": "C3",
+          "text": "The cohort is split at the subject level into training, validation and test sets.",
+          "evidence": "experiments/logs/split_summary.txt",
+          "strength": "descriptive"
+        },
+        {
+          "id": "C4",
+          "text": "PSNR improves over the baseline by a margin larger than the bootstrap interval.",
+          "evidence": "experiments/results/metrics.csv",
+          "strength": "comparative"
+        }
+      ]
+    },
+    {
+      "name": "Conclusion",
+      "short": "conclusion",
+      "claims": [
+        {
+          "id": "C5",
+          "text": "The method improves tumour-region synthesis fidelity on this single-centre cohort.",
+          "evidence": "experiments/results/metrics.csv",
+          "strength": "comparative"
+        }
+      ]
+    }
+  ]
+}

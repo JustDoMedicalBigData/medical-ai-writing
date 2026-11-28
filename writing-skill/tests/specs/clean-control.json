@@ -1,0 +1,7 @@
+{
+  "case_id": "clean-control",
+  "category": "control",
+  "source": "tests/clean/clean-001.tex",
+  "note": "阴性对照：不做任何注入，期望 0 告警，用于测误报。",
+  "injections": []
+}

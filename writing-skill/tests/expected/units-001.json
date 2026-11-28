@@ -1,0 +1,26 @@
+{
+  "case_id": "units-001",
+  "category": "units",
+  "source": "tests/clean/clean-002.tex",
+  "source_sha256": "75e81e75b9dd7ee3db5f6a3d82d97b56eeda675811926f8a9e822ff6c2c8fe6f",
+  "codes": [
+    "UNIT001"
+  ],
+  "mechanical_codes": [
+    "UNIT001"
+  ],
+  "issues": [
+    {
+      "id": "E1",
+      "code": "UNIT001",
+      "anchor": "Section Experiments 统计口径中的百分号",
+      "before": "95\\% percentile bootstrap intervals",
+      "after": "95% percentile bootstrap intervals",
+      "fix": "数字后的百分号必须转义为 `95\\%`；否则 `%` 之后整行被 LaTeX 当作注释丢弃",
+      "locations": 1,
+      "semantic": false,
+      "severity": "error"
+    }
+  ],
+  "note": "机械可查类：数字后未转义 %。属于 latex_edit 安全修复覆盖的错误码，用于验证修复链路。"
+}

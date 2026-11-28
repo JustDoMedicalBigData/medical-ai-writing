@@ -1,0 +1,17 @@
+{
+  "case_id": "units-001",
+  "category": "units",
+  "source": "tests/clean/clean-002.tex",
+  "note": "机械可查类：数字后未转义 %。属于 latex_edit 安全修复覆盖的错误码，用于验证修复链路。",
+  "injections": [
+    {
+      "id": "E1",
+      "code": "UNIT001",
+      "severity": "error",
+      "anchor": "95\\% percentile bootstrap intervals",
+      "replace": "95% percentile bootstrap intervals",
+      "where": "Section Experiments 统计口径中的百分号",
+      "fix": "数字后的百分号必须转义为 `95\\%`；否则 `%` 之后整行被 LaTeX 当作注释丢弃"
+    }
+  ]
+}

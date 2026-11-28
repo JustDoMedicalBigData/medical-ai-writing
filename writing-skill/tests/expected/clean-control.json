@@ -1,0 +1,10 @@
+{
+  "case_id": "clean-control",
+  "category": "control",
+  "source": "tests/clean/clean-001.tex",
+  "source_sha256": "328d6c2feeccb7d02d5c7351434865ca9424b0db6b79e74c31406c2b90811e18",
+  "codes": [],
+  "mechanical_codes": [],
+  "issues": [],
+  "note": "阴性对照：不做任何注入，期望 0 告警，用于测误报。"
+}

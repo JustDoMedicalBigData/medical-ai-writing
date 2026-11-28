@@ -1,0 +1,35 @@
+{
+  "case_id": "consistency-002",
+  "category": "consistency",
+  "source": "tests/clean/clean-003.tex",
+  "note": "机械可查类：浮体缺 caption/label、引用键缺失。两次注入叠加在同一浮体上。",
+  "injections": [
+    {
+      "id": "E1",
+      "code": "CITE001",
+      "severity": "error",
+      "anchor": "Following \\cite{smith2020demo} and \\cite{lee2021demo},",
+      "replace": "Following \\cite{smith2020demo}, \\cite{lee2021demo} and \\cite{unknown2030xyz},",
+      "where": "Section Related Work 首句",
+      "fix": "`unknown2030xyz` 不在 references.bib 中：补条目或删除该引用"
+    },
+    {
+      "id": "E2",
+      "code": "FLOAT002",
+      "severity": "warning",
+      "anchor": "batch size of 4 for 100 epochs.",
+      "replace": "batch size of 4 for 100 epochs.\n\n\\begin{table}[t]\n\\caption{Main results.}\n\\begin{tabular}{lc}\n\\hline\nModel & PSNR \\\\\n\\hline\nOurs & 24.5 \\\\\n\\hline\n\\end{tabular}\n\\end{table}",
+      "where": "Section Related Work 末段后新增 table 浮体",
+      "fix": "给该 table 补 `\\label{tab:main}`"
+    },
+    {
+      "id": "E3",
+      "code": "FLOAT001",
+      "severity": "warning",
+      "anchor": "\\caption{Main results.}\n",
+      "replace": "",
+      "where": "同一 table 浮体",
+      "fix": "浮体必须有 `\\caption{...}`，不能只留 tabular"
+    }
+  ]
+}

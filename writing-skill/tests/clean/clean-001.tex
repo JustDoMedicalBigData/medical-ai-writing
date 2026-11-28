@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\begin{document}
+
+\section{Method}
+\label{sec:method}
+
+Let $x \in \mathbb{R}^{H \times W}$ be a T1-weighted image with height $H$ and
+width $W$, and let $y$ be the corresponding T2-weighted image. The peak
+signal-to-noise ratio (PSNR) is reported in dB throughout. As shown in
+Section~\ref{sec:method}, the reconstruction loss is
+\begin{equation}
+\mathcal{L} = \frac{1}{N}\sum_{i=1}^{N} \lVert \hat{x}_i - x_i \rVert_1 ,
+\label{eq:loss}
+\end{equation}
+where $N$ is the number of voxels in the image. Following \cite{smith2020demo}
+and \cite{lee2021demo}, we minimize Equation~\eqref{eq:loss} with a batch size
+of 4 for 100 epochs.
+
+\end{document}

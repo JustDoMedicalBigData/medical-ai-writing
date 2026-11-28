@@ -1,0 +1,35 @@
+{
+  "case_id": "consistency-001",
+  "category": "consistency",
+  "source": "tests/clean/clean-001.tex",
+  "note": "机械可查类：维度表达式、未定义引用、缩写未定义。三个问题互不掩盖。",
+  "injections": [
+    {
+      "id": "E1",
+      "code": "MATH001",
+      "severity": "warning",
+      "anchor": "\\mathbb{R}^{H \\times W}",
+      "replace": "\\mathbb{R}^{256x256}",
+      "where": "Section Method 首段的输入张量维度",
+      "fix": "维度乘积用 \\times：$\\mathbb{R}^{H \\times W}$（或写 $256\\times256$）"
+    },
+    {
+      "id": "E2",
+      "code": "REF001",
+      "severity": "error",
+      "anchor": "we minimize Equation~\\eqref{eq:loss} with a batch size",
+      "replace": "we minimize Equation~\\eqref{eq:loss} and Section~\\ref{sec:results} with a batch size",
+      "where": "Section Method 末段的交叉引用",
+      "fix": "`sec:results` 未定义；改指向已存在的 \\label{sec:method}，不要留下悬空引用"
+    },
+    {
+      "id": "E3",
+      "code": "ABBR001",
+      "severity": "warning",
+      "anchor": "is reported in dB throughout.",
+      "replace": "is reported in dB throughout, while the DSC is reported separately.",
+      "where": "Section Method 首段的指标说明",
+      "fix": "DSC 首次出现需给出全称：Dice similarity coefficient (DSC)"
+    }
+  ]
+}

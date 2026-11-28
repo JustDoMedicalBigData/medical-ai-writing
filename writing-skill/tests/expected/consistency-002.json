@@ -1,0 +1,52 @@
+{
+  "case_id": "consistency-002",
+  "category": "consistency",
+  "source": "tests/clean/clean-003.tex",
+  "source_sha256": "a5ca0328d68a46993e115279cfe87519aeda995b75a691be446a9d1d8bcd5794",
+  "codes": [
+    "CITE001",
+    "FLOAT001",
+    "FLOAT002"
+  ],
+  "mechanical_codes": [
+    "CITE001",
+    "FLOAT001",
+    "FLOAT002"
+  ],
+  "issues": [
+    {
+      "id": "E1",
+      "code": "CITE001",
+      "anchor": "Section Related Work 首句",
+      "before": "Following \\cite{smith2020demo} and \\cite{lee2021demo},",
+      "after": "Following \\cite{smith2020demo}, \\cite{lee2021demo} and \\cite{unknown2030xyz},",
+      "fix": "`unknown2030xyz` 不在 references.bib 中：补条目或删除该引用",
+      "locations": 1,
+      "semantic": false,
+      "severity": "error"
+    },
+    {
+      "id": "E2",
+      "code": "FLOAT002",
+      "anchor": "Section Related Work 末段后新增 table 浮体",
+      "before": "batch size of 4 for 100 epochs.",
+      "after": "batch size of 4 for 100 epochs.\n\n\\begin{table}[t]\n\\caption{Main results.}\n\\begin{tabular}{lc}\n\\hline\nModel & PSNR \\\\\n\\hline\nOurs & 24.5 \\\\\n\\hline\n\\end{tabular}\n\\end{table}",
+      "fix": "给该 table 补 `\\label{tab:main}`",
+      "locations": 1,
+      "semantic": false,
+      "severity": "warning"
+    },
+    {
+      "id": "E3",
+      "code": "FLOAT001",
+      "anchor": "同一 table 浮体",
+      "before": "\\caption{Main results.}\n",
+      "after": "",
+      "fix": "浮体必须有 `\\caption{...}`，不能只留 tabular",
+      "locations": 1,
+      "semantic": false,
+      "severity": "warning"
+    }
+  ],
+  "note": "机械可查类：浮体缺 caption/label、引用键缺失。两次注入叠加在同一浮体上。"
+}

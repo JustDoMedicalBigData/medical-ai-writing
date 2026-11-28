@@ -1,0 +1,41 @@
+{
+  "name": "medical-ai-writing",
+  "version": "0.3.0",
+  "entrypoint": "SKILL.md",
+  "check": "scripts/check_all.py",
+  "language_scope": {
+    "mechanical_audit": "en",
+    "keyword_scoring_dimensions": "en",
+    "deterministic_consistency_scoring": "en+zh"
+  },
+  "modes": [
+    {"id": "A", "name": "论文撰写", "entry": "rules/drafting.md", "script": "scripts/draft_scaffold.py"},
+    {"id": "B", "name": "论文修改润色", "entry": "references/online-editing.md", "script": null},
+    {"id": "C", "name": "文段审查", "entry": "rules/medical-ai-review.md", "script": "scripts/run_audit.py"},
+    {"id": "D", "name": "错误注入", "entry": "tests/specs", "script": "scripts/inject_errors.py"},
+    {"id": "E", "name": "多维度打分", "entry": "rules/scoring-rubric.md", "script": "scripts/score_paper.py"}
+  ],
+  "case_glob": "tests/cases/*.tex",
+  "expected_dir": "tests/expected",
+  "specs_dir": "tests/specs",
+  "clean_dir": "tests/clean",
+  "draft_fixtures": {
+    "briefs": "tests/briefs/*.json",
+    "out_dir": "tests/draft",
+    "check": "run_audit.py on tests/draft must report 0 findings"
+  },
+  "runner": "scripts/eval_local.py",
+  "metrics": [
+    "mechanical_recall",
+    "safe_autofix_coverage",
+    "false_positive_rate",
+    "new_error_count"
+  ],
+  "notes": [
+    "expected/*.json 由 scripts/inject_errors.py 生成，是唯一标准答案来源。",
+    "clean-control 为阴性对照（0 注入），用于测误报。",
+    "completeness-001 的三项均为 semantic: true，不计入机械指标。",
+    "tests/draft 是撰写模式的回归夹具：脚手架输出必须 0 告警。",
+    "不得使用课程官方评测材料作为注入源。"
+  ]
+}

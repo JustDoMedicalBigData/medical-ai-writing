@@ -1,0 +1,52 @@
+{
+  "case_id": "consistency-001",
+  "category": "consistency",
+  "source": "tests/clean/clean-001.tex",
+  "source_sha256": "328d6c2feeccb7d02d5c7351434865ca9424b0db6b79e74c31406c2b90811e18",
+  "codes": [
+    "ABBR001",
+    "MATH001",
+    "REF001"
+  ],
+  "mechanical_codes": [
+    "ABBR001",
+    "MATH001",
+    "REF001"
+  ],
+  "issues": [
+    {
+      "id": "E1",
+      "code": "MATH001",
+      "anchor": "Section Method 首段的输入张量维度",
+      "before": "\\mathbb{R}^{H \\times W}",
+      "after": "\\mathbb{R}^{256x256}",
+      "fix": "维度乘积用 \\times：$\\mathbb{R}^{H \\times W}$（或写 $256\\times256$）",
+      "locations": 1,
+      "semantic": false,
+      "severity": "warning"
+    },
+    {
+      "id": "E2",
+      "code": "REF001",
+      "anchor": "Section Method 末段的交叉引用",
+      "before": "we minimize Equation~\\eqref{eq:loss} with a batch size",
+      "after": "we minimize Equation~\\eqref{eq:loss} and Section~\\ref{sec:results} with a batch size",
+      "fix": "`sec:results` 未定义；改指向已存在的 \\label{sec:method}，不要留下悬空引用",
+      "locations": 1,
+      "semantic": false,
+      "severity": "error"
+    },
+    {
+      "id": "E3",
+      "code": "ABBR001",
+      "anchor": "Section Method 首段的指标说明",
+      "before": "is reported in dB throughout.",
+      "after": "is reported in dB throughout, while the DSC is reported separately.",
+      "fix": "DSC 首次出现需给出全称：Dice similarity coefficient (DSC)",
+      "locations": 1,
+      "semantic": false,
+      "severity": "warning"
+    }
+  ],
+  "note": "机械可查类：维度表达式、未定义引用、缩写未定义。三个问题互不掩盖。"
+}

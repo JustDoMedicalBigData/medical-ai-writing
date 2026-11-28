@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\begin{document}
+
+\section{Related Work}
+
+Following \cite{smith2020demo} and \cite{lee2021demo}, we adopt a paired
+training protocol with a single comparator. Let $x \in \mathbb{R}^{H \times W}$
+be a T1-weighted image with height $H$ and width $W$. The peak
+signal-to-noise ratio (PSNR) is reported in dB throughout. The reconstruction
+loss is
+\begin{equation}
+\mathcal{L} = \frac{1}{N}\sum_{i=1}^{N} \lVert \hat{x}_i - x_i \rVert_1 ,
+\label{eq:recon}
+\end{equation}
+where $N$ is the number of voxels. We minimize Equation~\eqref{eq:recon} with a
+batch size of 4 for 100 epochs.
+
+\end{document}
