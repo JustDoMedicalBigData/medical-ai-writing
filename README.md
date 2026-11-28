@@ -4,7 +4,7 @@
 |---|---|---|
 | [`01-项目要求.md`](01-项目要求.md) | 课程说明原文的结构化整理（选题、任务、四项交付、评分与预埋错误口径） | ✅ 完成 |
 | [`02-项目报告.md`](02-项目报告.md) | 分工、研究内容、AI 辅助科研方案、Skill 设计与验证、复现说明 | 🔶 主体完成，待补学号与录屏 |
-| [`writing-skill/`](writing-skill/) | Skill 初版源码（五模式 + 28 码审计 + 5 用例 + 撰写脚手架 + 回归门禁） | ✅ 初版可跑 |
+| [`medical-ai-writing/`](medical-ai-writing/) | Skill 初版源码（五模式 + 28 码审计 + 5 用例 + 撰写脚手架 + 回归门禁） | ✅ 初版可跑 |
 | [`medical-ai-writing.skill`](medical-ai-writing.skill) | 打包产物（46 个文件，`check_all.py` 8/8 通过） | ✅ 初版 |
 
 ## 四项交付物状态
@@ -14,7 +14,7 @@
 | ① 论文 PDF + Overleaf 项目 + 链接 | `paper/`、Overleaf `tmi-tumor-region-fidelity` | 🔶 85%（Overleaf 落后本地，待重新推送） |
 | ② 项目报告 | `02-项目报告.md` | 🔶 主体完成 |
 | ③ 汇报 PPT + 自动编辑录屏 | 待制作 | ⬜ 未开始 |
-| ④ 论文写作 Skill（`.skill`） | `writing-skill/` + `medical-ai-writing.skill` | ✅ 初版完成（机械层 100% 检出 / 0 误报；语义层与真实录屏待补） |
+| ④ 论文写作 Skill（`.skill`） | `medical-ai-writing/` + `medical-ai-writing.skill` | ✅ 初版完成（机械层 100% 检出 / 0 误报；语义层与真实录屏待补） |
 
 ## 成员分工速览
 
