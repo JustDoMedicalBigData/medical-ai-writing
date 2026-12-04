@@ -15,6 +15,33 @@
 
 未发生修改也须说明访问结果和阻塞原因，不生成虚构的修改清单。
 
+## 撰写任务的入场记录（intake）
+
+模式 A 动笔前先用 `scripts/preflight.py` 得出三态判定（`rules/intake.md`），把结论写进 `run.json` 的 `intake`，并随稿交付 `intake-report.md` 与 `intake.json`：
+
+```json
+"intake": {
+  "verdict": "partial",
+  "exit_code": 1,
+  "source": "scripts/preflight.py",
+  "report": "intake-report.md",
+  "counts": {"blocking": 0, "degraded": 2, "advisory": 3},
+  "degraded": ["D1:C2", "D2:experiments/results/metrics.csv"],
+  "advisory": ["A3", "A4", "A6"],
+  "writable": ["Method", "Experiments"],
+  "skipped": ["Results（无 metrics.csv）"]
+}
+```
+
+字段约定：
+
+- `verdict` 只能是 `ready/partial/blocked`，必须来自 `preflight.py`。规则不适用而人工判定时，`source` 写 `manual` 并加 `reason` 说明依据。
+- `degraded`/`advisory` 用稳定码（`rules/intake.md`）；指向具体 claim 或路径时写 `D1:C2`、`D2:<path>`；`counts` 记三项条数，须与 `intake.json` 一致。
+- `blocked` 时 `writable` 为空且不产正文；summary 写"未写正文"及缺失项。
+- `skipped` 逐条写未写章节与原因，不能用"略"代替。
+- 同一输入两次判定必须一致；发生变化要写明是输入变了还是规则变了，不得静默改判。
+- 聊天 summary 报判定、阻塞/降级/建议项数、可写范围、未写范围；机器判定不等于材料真实或文献支持。
+
 ## 轻量记录与机器格式
 
 常规短任务可在工作笔记维护同等信息，无需强制创建文件。需要重复统计、完整导出或基准测试时，创建 `run.json`；记录留在本次工作目录，不写入论文正文或 Skill 包。不得存访问令牌、账号凭证或无关患者信息。每次调用独立记录，从当前版本出发。

@@ -1,6 +1,6 @@
 {
   "name": "medical-ai-writing",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "entrypoint": "SKILL.md",
   "check": "scripts/check_all.py",
   "language_scope": {
@@ -9,7 +9,7 @@
     "deterministic_consistency_scoring": "en+zh"
   },
   "modes": [
-    {"id": "A", "name": "论文撰写", "entry": "rules/drafting.md", "script": "scripts/draft_scaffold.py"},
+    {"id": "A", "name": "论文撰写", "entry": "rules/drafting.md", "script": "scripts/draft_scaffold.py", "preflight": "scripts/preflight.py"},
     {"id": "B", "name": "论文修改润色", "entry": "references/online-editing.md", "script": null},
     {"id": "C", "name": "文段审查", "entry": "rules/medical-ai-review.md", "script": "scripts/run_audit.py"},
     {"id": "D", "name": "错误注入", "entry": "tests/specs", "script": "scripts/inject_errors.py"},
@@ -36,6 +36,9 @@
     "clean-control 为阴性对照（0 注入），用于测误报。",
     "completeness-001 的三项均为 semantic: true，不计入机械指标。",
     "tests/draft 是撰写模式的回归夹具：脚手架输出必须 0 告警。",
+    "入场门禁回归：demo-brief 必须稳定判为 partial（blocking=0，degraded=1×D1+4×D2），去掉 target 必须判为 blocked。",
+    "latex_audit.py 有本组 2 处补丁（点目录 root、标识符缩写），SHA-256 见 THIRD-PARTY-NOTICES.md。",
+    "check_all 12 项：新增点目录审计、脚手架模板/排序/标签、缩写噪声、A5 语义回归。",
     "不得使用课程官方评测材料作为注入源。"
   ]
 }

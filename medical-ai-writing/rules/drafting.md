@@ -1,5 +1,7 @@
 # 论文撰写规程（模式 A）
 
+动笔前先按 `rules/intake.md` 跑入场检验：`blocked` 不写正文，`partial` 只写报告列出的可写范围。
+
 适用：从研究材料写到可编译的 LaTeX 章节/全文。**不是**"给个题目生成一篇论文"——
 本 Skill 只写**能被已有证据支撑**的句子，写不出来的地方留可见缺口。
 
@@ -28,7 +30,7 @@ python scripts/draft_scaffold.py --brief tests/briefs/demo-brief.json \
     --out tests/draft/demo-skeleton.tex --evidence-out tests/draft/evidence.md
 ```
 
-输出：带 TODO 的骨架 + 证据表 + 阻塞项清单（缺证据的 claim、结论节没有 clinical 依据却可能写 clinical）。
+输出：带 TODO 的骨架 + 证据表 + 缺口项清单（缺证据 / 路径失效 / 空节 / 临床措辞与强度不一致）。
 
 ## 2. 章节契约
 

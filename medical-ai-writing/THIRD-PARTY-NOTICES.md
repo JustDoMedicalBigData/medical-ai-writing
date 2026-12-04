@@ -6,9 +6,9 @@
 
 - 包内路径：`scripts/vendor/latex_audit.py`、`scripts/vendor/latex_edit.py`
 - 来源：OmegaWiki Contributors，`tools/latex_audit.py`、`tools/latex_edit.py`
-- 改动：无（原样 vendor）
+- 改动：本组补丁（2 处）：审计使用 root 相对路径判断隐藏目录，root 自身位于点目录时仍可审计；缩写检查忽略 `A9`/`RQ1`/`A40` 一类标识符，并把 `NVIDIA` 加入默认白名单。
 - SHA-256：
-  - `latex_audit.py` `F8BAA32313F7B1BEC1ADA253544C1AB004013AA139D7FFE57810FF173BDC50FD`
+  - `latex_audit.py` `9C2BB2E8ACFC5DAEE8670830CBD9CB97DC7D3B0B2EDA7A4407C7D9D7D00077F1`
   - `latex_edit.py` `7AD9C3FD4C2B513FC8487368B4EC0A5B55E38FE0F1BFAF27D0AFF52966478493`
 
 ### 许可证原文

@@ -31,10 +31,15 @@ DEFAULT_ACRONYM_WHITELIST = {
     "AI", "API", "BRATS", "CNN", "CPU", "CT", "CV", "CVPR", "DDM", "DDPM",
     "DL", "EMA", "FID", "FLAIR", "GAN", "GB", "GNN", "GPU", "GPT", "HU",
     "ICLR", "ICML", "IEEE", "ISBI", "IXI", "LLM", "LoRA", "LPIPS", "LSTM",
-    "MB", "MICCAI", "ML", "MLP", "MRI", "NLP", "NeurIPS", "OOD", "PD",
+    "MB", "MICCAI", "ML", "MLP", "MRI", "NLP", "NeurIPS", "NVIDIA", "OOD", "PD",
     "PET", "PSNR", "RGB", "RL", "RNN", "ROI", "SOTA", "SNR", "SSIM",
     "T1", "T2", "T1CE", "TMI", "VAE",
 }
+
+# Protocol IDs, ablation IDs, hardware model numbers (A9, RQ1, A40, K4, L1).
+# These are identifiers, not natural-language acronyms, so the abbreviation
+# checks must not demand a parenthetical expansion for them.
+IDENTIFIER_ACRONYM_RE = re.compile(r"^[A-Z]{1,3}\d+$")
 
 STOPWORD_ACRONYMS = {
     "A", "AN", "AND", "ARE", "AS", "AT", "BE", "BUT", "BY", "CAN", "DO",
@@ -209,9 +214,10 @@ def load_docs(root: Path, ignore: Iterable[str] = ()) -> list[Doc]:
         base = root.parent
     docs: list[Doc] = []
     for path in candidates:
-        if any(part.startswith(".") for part in path.parts):
+        rel_path = path.relative_to(base) if path.is_relative_to(base) else Path(path.name)
+        if any(part.startswith(".") for part in rel_path.parts):
             continue
-        rel = str(path.relative_to(base)) if path.is_relative_to(base) else path.name
+        rel = str(rel_path)
         if any(fnmatch.fnmatch(rel, pattern) for pattern in ignore):
             continue
         raw = path.read_text(encoding="utf-8", errors="replace")
@@ -225,9 +231,10 @@ def load_bib(root: Path) -> tuple[dict[str, tuple[str, int]], list[str]]:
     entries: dict[str, tuple[str, int]] = {}
     order: list[str] = []
     for path in sorted(base.rglob("*.bib")):
-        if any(part.startswith(".") for part in path.parts):
+        rel_path = path.relative_to(base) if path.is_relative_to(base) else Path(path.name)
+        if any(part.startswith(".") for part in rel_path.parts):
             continue
-        rel = str(path.relative_to(base)) if path.is_relative_to(base) else path.name
+        rel = str(rel_path)
         text = path.read_text(encoding="utf-8", errors="replace")
         for match in BIB_ENTRY_RE.finditer(text):
             kind = match.group(1).lower()
@@ -510,12 +517,20 @@ def audit(root: Path, acronym_whitelist: Optional[set[str]] = None,
     for doc, prose in all_prose:
         for match in ACRONYM_RE.finditer(prose):
             token = match.group(0)
-            if token in STOPWORD_ACRONYMS or token in whitelist:
+            if (
+                token in STOPWORD_ACRONYMS
+                or token in whitelist
+                or IDENTIFIER_ACRONYM_RE.match(token)
+            ):
                 continue
             acronym_occurrences[token].append((doc, match.start(), line_of(prose, match.start())))
         for match in ACRONYM_DEF_RE.finditer(prose):
             full, acronym = match.group(1), match.group(2)
-            if acronym in whitelist or acronym in STOPWORD_ACRONYMS:
+            if (
+                acronym in whitelist
+                or acronym in STOPWORD_ACRONYMS
+                or IDENTIFIER_ACRONYM_RE.match(acronym)
+            ):
                 continue
             definitions[acronym].append((doc, line_of(prose, match.start()), full))
             definition_positions[acronym].add((doc.rel, line_of(prose, match.start())))

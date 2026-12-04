@@ -1,6 +1,12 @@
 {
+  "mode": "drafting",
   "title": "T1-weighted to T2-weighted MRI Synthesis for Tumour Regions",
   "language": "en",
+  "target": {
+    "kind": "course-paper",
+    "sections": ["Method", "Experiments", "Conclusion"]
+  },
+  "analysis_unit": "patient",
   "documentclass": "article",
   "packages": ["amsmath", "amssymb", "graphicx"],
   "notes": "示例 brief：只示范结构，数字与结论均为占位，不得直接投稿。",

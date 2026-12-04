@@ -9,23 +9,27 @@
 ## 30 秒上手
 
 ```bash
-# 0) 起草：材料 → 骨架 + 证据表 + 阻塞项（不代写句子）
-python scripts/draft_scaffold.py --brief tests/briefs/demo-brief.json \
-    --out draft.tex --evidence-out evidence.md
+# 0) 入场检验：输入够不够写（ready / partial / blocked）
+python scripts/preflight.py --brief tests/briefs/demo-brief.json --root . \
+    --out-dir .preflight
 
-# 1) 机械体检（自带依赖，不需要本仓库）
+# 1) 起草：材料 → 骨架 + 证据表 + 缺口项（不代写句子）
+python scripts/draft_scaffold.py --brief tests/briefs/demo-brief.json \
+    --root . --out draft.tex --evidence-out evidence.md
+
+# 2) 机械体检（自带依赖，不需要本仓库；root 可在点目录下）
 python scripts/run_audit.py --root paper/ --json
 
-# 2) 自测：机械检出率 / 误报率 / 安全自动修复覆盖率
+# 3) 自测：机械检出率 / 误报率 / 安全自动修复覆盖率
 python scripts/eval_local.py --dir . --report evals/eval-report.md
 
-# 3) 全包回归门禁（8 项，任一失败即退出非 0）
+# 4) 全包回归门禁（12 项，任一失败即退出非 0）
 python scripts/check_all.py --dir .
 
-# 4) 多维度打分
+# 5) 多维度打分
 python scripts/score_paper.py --root paper/ --out score.json --report score.md
 
-# 5) 造一个评测用例（唯一锚点替换，产出注入稿 + 标准答案）
+# 6) 造一个评测用例（唯一锚点替换，产出注入稿 + 标准答案）
 python scripts/inject_errors.py \
     --src tests/clean/clean-001.tex \
     --spec tests/specs/consistency-001.json \
@@ -39,7 +43,7 @@ python scripts/inject_errors.py \
 
 | 模式 | 输入 | 产出 | 入口 |
 |---|---|---|---|
-| A 论文撰写 | 研究事实材料（结果/图表/设置/文献）+ 目标 | `.tex` 稿 + 证据表 + 待核实清单 + summary | `rules/drafting.md` + `scripts/draft_scaffold.py` |
+| A 论文撰写 | 研究事实材料（结果/图表/设置/文献/已有本地稿）+ 目标 | 入场报告 + `.tex` 稿 + 证据表 + 待核实清单 + summary | `rules/intake.md` + `rules/drafting.md` + `scripts/preflight.py`、`scripts/draft_scaffold.py` |
 | B 论文修改润色 | 可编辑的 Overleaf/CSTCloud 链接 | 项目已更新 + 审查报告 + summary | `SKILL.md` §修订闭环 |
 | C 文段审查 | 一段含 LaTeX 公式的文本 | 审查报告 + 完整修改稿 + summary | 同上 |
 | D 错误注入 | 干净源稿 + 注入规格 | 注入稿 + `answer.json` | `scripts/inject_errors.py` |
@@ -59,6 +63,7 @@ SKILL.md                       入口：五种模式、两套闭环、局限声�
 manifest.json                  用例入口、指标口径、模式清单、合规声明
 README.md                      本文件
 rules/
+  intake.md                    入场检验：三态判定、阻塞/降级/建议、可写范围
   drafting.md                  撰写规程：claim–evidence、章节契约、自检清单、四条硬禁止
   medical-ai-review.md         三层语义检查（完整性 / 论证 / 一致性）
   latex-workflow.md            LaTeX 写作流程与交付物
@@ -70,20 +75,21 @@ references/
   records-and-evaluation.md    run.json / judgments.json / summary 格式
   provenance.md                来源、许可、本组改动（课程要求）
 scripts/
-  draft_scaffold.py            brief → 骨架 + 证据表 + 阻塞项（模式 A）
-  run_audit.py                 调 vendor 审计（自解析依赖）
+  preflight.py                 入场检验：brief → ready/partial/blocked（模式 A）
+  draft_scaffold.py            brief → 骨架 + 证据表 + 缺口项（模式 A；可沿用模板/作者）
+  run_audit.py                 调 vendor 审计（自解析依赖；点目录可审计；空 root 退出 2）
   inject_errors.py             受控注入 → 注入稿 + answer.json
   eval_local.py                自测（自包含）
-  check_all.py                 全包回归门禁：8 项，任一失败即非 0 退出
+  check_all.py                 全包回归门禁：12 项，任一失败即非 0 退出
   score_paper.py               多维度打分
   summarize_run.py             由 run.json 生成报告与 diff
-  vendor/{latex_audit,latex_edit}.py   原样 vendor，MIT（见 THIRD-PARTY-NOTICES.md）
+  vendor/{latex_audit,latex_edit}.py   vendor，MIT；latex_audit 有本组补丁（见 THIRD-PARTY-NOTICES.md）
 tests/
   clean/     clean-001..003.tex + references.bib   干净源稿（0 告警，已验）
   specs/     5 份注入规格（含阴性对照）
   cases/     5 份用例（由规格生成，不要手改）
   expected/  5 份 answer.json（由规格生成，唯一答案来源）
-  briefs/    demo-brief.json                       撰写模式示例输入
+  briefs/    demo-brief.json                       撰写模式示例输入（含 mode/target，入场门禁回归夹具）
   draft/     demo-skeleton.tex + evidence.md       脚手架输出（audit 0 告警）
 evals/
   eval-report.md               自测报告（可重新生成）
@@ -100,8 +106,13 @@ evals/
 | 新增错误 | 0 | 修复后新出现的码 |
 | 语义类待审 | 3 | 需评审层或人工判定，**未自动评分** |
 
-上述数字由 `python scripts/check_all.py --dir .` 复核（8 项门禁）。缺答案、跑挂、
+上述数字由 `python scripts/check_all.py --dir .` 复核（12 项门禁）。缺答案、跑挂、
 或码数对不上时，脚本以非 0 退出，并把百分比记为「未评定」——**不报虚高的 100%**。
+
+其中第 9–12 项是流程回归：`demo-brief.json` 必须稳定判为 `partial`（阻塞 0、降级 1×`D1` + 4×`D2`），
+去掉 `target` 必须判为 `blocked`；`A5` 只在结论使用临床措辞且强度不足时触发；点目录下的 root
+必须仍被审计；脚手架必须沿用模板的 class/作者并按 `target.sections` 排序；`A9`/`RQ1`/`A40`/`NVIDIA`
+不得被当作未定义缩写。
 
 **必须讲清的口径**：`latex_edit.py` 只能做无歧义的机械修复（转义 `%`、维度乘号、`\eqref` 误用）。
 `CITE001`、`ABBR001`、`FLOAT001/002`、`REF001` 必须由 Skill 的修订层判断上下文后实改，
@@ -126,6 +137,8 @@ evals/
   改完用 `eval_local.py` 复核。
 - 撰写模式的回归检查是"脚手架可编译且 0 告警"：`python scripts/run_audit.py --root tests/draft --json`
   必须是 0 error / 0 warning，否则说明骨架模板本身引入了新的机械问题。
+- 入场门禁的回归是"判定稳定"：`preflight.py` 对 `demo-brief.json` 的判定与阻塞/降级码集必须与
+  `check_all.py` 的预期一致；负向用例（删掉 `target`）必须被拒为 `blocked`。
 
 ## 局限（必须向用户声明）
 
@@ -138,10 +151,13 @@ evals/
    中文稿只对确定性一致性维度评分，其余标「不适用」而不是 0 分。
 7. 不生成 DOI、作者、注册号或临床事实；缺证据一律标待核实。
 8. `CITE002`（`.bib` 条目未被引用）常是**有意保留**，不要为让审计变绿而删文献。
+9. **入场检验只判输入契约与可解析性**（字段、范围、证据路径、引用键）；材料真实性、文献是否支持某句话，
+   仍需人工或评审层确认，`ready` 不等于可以投稿。
 
 ## 来源与许可
 
-- `scripts/vendor/latex_audit.py`、`latex_edit.py`：AutoSci 工作区 `tools/`，MIT（OmegaWiki Contributors），原样 vendor。
+- `scripts/vendor/latex_audit.py`、`latex_edit.py`：AutoSci 工作区 `tools/`，MIT（OmegaWiki Contributors）。
+  `latex_audit.py` 有本组 2 处补丁（点目录 root、标识符缩写），`latex_edit.py` 原样 vendor。
 - `rules/medical-ai-review.md`、`rules/latex-workflow.md`、`references/online-editing.md`、
   `references/records-and-evaluation.md`、`scripts/summarize_run.py`：本组 `overleaf-medical-ai-editor` skill 原样复用。
 - 其余文件（`SKILL.md`、`consistency.md`、`scoring-rubric.md`、`group-style.md`、4 个脚本、`tests/`）为本组原创。

@@ -14,6 +14,14 @@ Checks
    (catches hand-edited cases and silently changed detectors).
 6. `eval_local.evaluate()` reports `status=complete` with the advertised numbers.
 7. Negative test: a broken anchor must make `inject_errors` exit non-zero.
+8. Mode A intake gate: the demo brief must stay `partial` with the expected
+   blocking/degraded split, and dropping `target` must turn it `blocked`;
+   A5 must fire only when clinical wording meets a non-clinical claim.
+9. A root inside a dot-directory must still be audited (not "0 files").
+10. The scaffold must copy an IEEEtran template, keep its author/title, order
+    sections by `target.sections`, and use `sec:todo-*` labels.
+11. Identifier-like tokens (A9, RQ1, A40) and vendor names (NVIDIA) must not
+    be reported as undefined acronyms.
 
 Usage:
     python scripts/check_all.py [--dir .]
@@ -25,15 +33,18 @@ import argparse
 import hashlib
 import json
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parent / "vendor")]
 
+import draft_scaffold  # type: ignore  # noqa: E402
 import eval_local  # type: ignore  # noqa: E402
 import inject_errors  # type: ignore  # noqa: E402
 import latex_audit  # type: ignore  # noqa: E402
+import preflight  # type: ignore  # noqa: E402
 
 RESULTS: list[tuple[str, bool, str]] = []
 
@@ -144,6 +155,122 @@ def check_eval(root: Path) -> None:
     )
 
 
+def check_preflight(root: Path) -> None:
+    brief = root / "tests" / "briefs" / "demo-brief.json"
+    if not brief.exists():
+        record("入场门禁回归", False, "缺少 tests/briefs/demo-brief.json")
+        return
+    result = preflight.evaluate(brief, root=root)
+    degraded = Counter(item["code"] for item in result["degraded"])
+    ok = (
+        result["verdict"] == "partial"
+        and not result["blocking"]
+        and degraded == Counter({"D1": 1, "D2": 4})
+    )
+    detail = (
+        f"demo-brief → {result['verdict']} "
+        f"blocking={len(result['blocking'])} degraded={dict(sorted(degraded.items()))}"
+    )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        payload = json.loads(brief.read_text(encoding="utf-8"))
+        payload.pop("target", None)
+        broken = Path(tmp) / "no-target.json"
+        broken.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        negative = preflight.evaluate(broken, root=root)
+    negative_ok = negative["verdict"] == "blocked" and negative["exit_code"] == 2
+    ok = ok and negative_ok
+    detail += f"；去掉 target → {negative['verdict']}"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        payload = json.loads(brief.read_text(encoding="utf-8"))
+        for section in payload["sections"]:
+            if section["name"].lower().startswith(("conclusion", "discussion")):
+                section["claims"][0]["text"] = "The model is clinically useful."
+        clinical = Path(tmp) / "clinical.json"
+        clinical.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        clinical_result = preflight.evaluate(clinical, root=root)
+    demo_a5 = [item for item in result["advisory"] if item["code"] == "A5"]
+    clinical_a5 = [item for item in clinical_result["advisory"] if item["code"] == "A5"]
+    a5_ok = not demo_a5 and len(clinical_a5) == 1
+    ok = ok and a5_ok
+    detail += f"；A5 仅在临床措辞时触发={a5_ok}"
+    record("入场门禁回归", ok, detail)
+
+
+def check_hidden_root(root: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix=".audit-") as tmp:
+        base = Path(tmp)
+        (base / "a.tex").write_text(
+            "\\documentclass{article}\n\\begin{document}\nPlain text.\n\\end{document}\n",
+            encoding="utf-8",
+        )
+        result = latex_audit.audit(base)
+    ok = result.get("file_count") == 1 and not result.get("findings")
+    record(
+        "点目录可审计",
+        ok,
+        f"file_count={result.get('file_count')}, findings={len(result.get('findings', []))}",
+    )
+
+
+def check_scaffold_template(root: Path) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        (base / "layout.tex").write_text(
+            "\\documentclass[journal]{IEEEtran}\n"
+            "\\begin{document}\n\\title{T}\n\\author{A and B}\n\\maketitle\n",
+            encoding="utf-8",
+        )
+        brief = {
+            "title": "T",
+            "author": "A and B",
+            "template": "layout.tex",
+            "target": {"sections": ["Method", "Results"]},
+            "sections": [
+                {"name": "Results", "claims": []},
+                {"name": "Method", "claims": []},
+                {
+                    "name": "Conclusion",
+                    "claims": [
+                        {
+                            "id": "C9",
+                            "text": "The model is clinically useful.",
+                            "evidence": "MISSING",
+                            "strength": "descriptive",
+                        }
+                    ],
+                },
+            ],
+        }
+        text = draft_scaffold.render_tex(brief, base)
+        _, warnings = draft_scaffold.review(brief, base)
+    ok = (
+        "\\documentclass[journal]{IEEEtran}" in text
+        and "\\author{A and B}" in text
+        and "sec:todo-method" in text
+        and text.index("sec:todo-method") < text.index("sec:todo-results")
+        and len(warnings) == 1
+    )
+    record("脚手架沿用模板", ok, "class/author copied, target order, todo labels, A5 warning")
+
+
+def check_acronym_noise(root: Path) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        (base / "a.tex").write_text(
+            "\\documentclass{article}\n\\begin{document}\n"
+            "A9, RQ1, A40, NVIDIA and ZZZQ appear here.\n"
+            "\\end{document}\n",
+            encoding="utf-8",
+        )
+        findings = latex_audit.audit(base).get("findings", [])
+    codes = Counter(item["code"] for item in findings)
+    undefined = [item for item in findings if item["code"] == "ABBR001"]
+    ok = codes == Counter({"ABBR001": 1}) and "ZZZQ" in undefined[0]["message"]
+    record("缩写噪声过滤", ok, f"{dict(codes)}")
+
+
 def check_negative(root: Path) -> None:
     spec_path = root / "tests" / "specs" / "consistency-001.json"
     if not spec_path.exists():
@@ -177,6 +304,10 @@ def main(argv: list[str] | None = None) -> int:
     check_case_codes(root)
     check_eval(root)
     check_negative(root)
+    check_preflight(root)
+    check_hidden_root(root)
+    check_scaffold_template(root)
+    check_acronym_noise(root)
 
     width = max(len(name) for name, _, _ in RESULTS)
     for name, ok, detail in RESULTS:

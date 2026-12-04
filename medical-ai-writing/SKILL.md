@@ -17,7 +17,7 @@ version: 0.3.0
 
 | 模式 | 何时用 | 是否需链接 | 主产出 |
 |---|---|---|---|
-| **A 论文撰写** | 从实验结果/图表/笔记写到可编译的 LaTeX 章节或全文 | 否 | `.tex` 稿 + 证据表 + 待核实清单 + summary |
+| **A 论文撰写** | 从实验结果/图表/笔记（或已有本地稿）写到可编译的 LaTeX 章节或全文 | 否 | `.tex` 稿 + 证据表 + 入场报告 + 待核实清单 + summary |
 | **B 论文修改润色** | 给定 Overleaf/CSTCloud 项目，要求就地改稿 | 是 | 原项目已更新 + 审查报告 + summary |
 | **C 文段审查** | 给定一段含 LaTeX 公式的文本（含统一评测材料） | 否 | 审查报告 + 完整修改稿 + summary |
 | **D 错误注入** | 需要造评测用例 / 测本 Skill 的检出与修复能力 | 否 | 注入稿 + `answer.json` |
@@ -33,12 +33,13 @@ version: 0.3.0
 
 ```text
 模式：论文撰写
-研究事实：[实验设置/结果数字/图表/数据划分/参考文献的路径或粘贴内容]
+研究事实：[实验设置/结果数字/图表/数据划分/参考文献/已有本地稿的路径或粘贴内容]
 目标：[课程论文 / 期刊投稿；章节范围，如 Methods+Results]
-模板（可选）：[.tex 模板路径；无则用通用 article 结构]
+模板（可选）：[版式模板 .tex/.cls/.sty；无则用通用 article 结构]
 语言：[英文 / 中文]
 ```
 
+- 动笔前先跑 `scripts/preflight.py` 做入场检验：`ready` 正常写，`partial` 只写报告列出的范围，`blocked` 不写正文。三态口径见 `rules/intake.md`。
 - 缺证据的地方写 `[UNCONFIRMED: ...]`，**不编造数字、文献、伦理批号**。
 - 不提供实验数据时也能写，但只能写方法、相关工作与框架；结果段必须等证据。
 - 交付按 `rules/drafting.md` 的 claim–evidence 映射与自检清单执行。
@@ -88,13 +89,14 @@ version: 0.3.0
 
 ## 工作闭环
 
-### A 撰写闭环（五步）
+### A 撰写闭环（六步）
 
-1. **清点证据。** 列出可用材料（结果文件/表/图/设置/文献），标出缺什么。只问**阻塞**项，不逐句确认。
-2. **建 claim–evidence 表。** 一行一个主张，写清 `id / text / evidence / strength`；无证据的记 `MISSING`。可用 `scripts/draft_scaffold.py` 生成骨架与证据表。
-3. **排章节契约。** 每节写"读者读完要相信什么"，每段一个 claim；贡献列表必须能被 Results 逐条兑现。
-4. **按模板写。** 沿用模板宏与 `label/ref` 体系；动词强度不超过 claim 的 `strength`；缺证据处留 `[UNCONFIRMED: ...]`。
-5. **自检后交付。** 数字溯源、术语与分析单位一致、`\cite` 键真实存在、`run_audit.py` 0 error；交付稿 + 证据表 + 待核实清单 + 未写范围。
+1. **入场检验。** 用 `scripts/preflight.py` 判 `ready / partial / blocked`：阻塞项未清不写正文；`partial` 只写报告列出的可写范围。判定与可写/未写范围写入 `run.json` 的 `intake` 与 summary（见 `rules/intake.md`）。
+2. **清点证据。** 列出可用材料（结果文件/表/图/设置/文献），标出缺什么。只问**阻塞**项，不逐句确认。
+3. **建 claim–evidence 表。** 一行一个主张，写清 `id / text / evidence / strength`；无证据的记 `MISSING`。可用 `scripts/draft_scaffold.py` 生成骨架与证据表。
+4. **排章节契约。** 每节写"读者读完要相信什么"，每段一个 claim；贡献列表必须能被 Results 逐条兑现。
+5. **按模板写。** 沿用模板宏与 `label/ref` 体系；动词强度不超过 claim 的 `strength`；缺证据处留 `[UNCONFIRMED: ...]`。
+6. **自检后交付。** 数字溯源、术语与分析单位一致、`\cite` 键真实存在、`run_audit.py` 0 error；交付稿 + 证据表 + 入场报告 + 待核实清单 + 未写范围。
 
 ### B/C 修订闭环（六步）
 
@@ -130,6 +132,7 @@ version: 0.3.0
 
 | 需要时读 | 文件 |
 |---|---|
+| 入场检验：三态判定、阻塞/降级/建议、可写范围 | `rules/intake.md` |
 | 撰写规程：claim–evidence、章节契约、自检清单 | `rules/drafting.md` |
 | 在线权限判定与读写保存 | `references/online-editing.md` |
 | 运行记录 / `run.json` / summary 格式 | `references/records-and-evaluation.md` |
@@ -144,19 +147,22 @@ version: 0.3.0
 ## 脚本
 
 ```bash
+python scripts/preflight.py --brief <brief.json> --root <材料根目录> \
+       --bib <refs.bib> --out-dir <目录>                        # 模式 A：入场检验（ready/partial/blocked）
 python scripts/draft_scaffold.py --brief <brief.json> \
-       --out draft.tex --evidence-out evidence.md         # 模式 A：骨架 + 证据表 + 阻塞项
+       --root <材料根目录> --out draft.tex --evidence-out evidence.md  # 模式 A：骨架 + 证据表 + 缺口项
 python scripts/run_audit.py --root <file-or-dir> --json        # 机械审计（自带 vendor 依赖）
 python scripts/inject_errors.py --src <clean.tex> --spec <spec.json> \
        --out <case.tex> --answer <expected.json>                # 模式 D
 python scripts/score_paper.py --root <file-or-dir> --out score.json --report score.md   # 模式 E
 python scripts/summarize_run.py <run.json> --out-dir <dir>   # 由记录生成报告与 diff
-python scripts/check_all.py --dir .                          # 全包回归门禁（8 项）
+python scripts/check_all.py --dir .                          # 全包回归门禁（12 项）
 python scripts/eval_local.py --dir . --report evals/eval-report.md   # 自测（不需要本仓库）
 ```
 
 ## 局限（必须向用户声明）
 
+- **入场检验只判输入契约与可解析性**：字段、范围、证据路径、引用键。材料是否真实、文献是否支持某句话，仍需人工或评审层确认。
 - **不代跑实验、不代生成图**：图由数据/脚本产出；结果段没有证据就留 `[UNCONFIRMED]`，不填数字。
 - **不提供**账号、口令、网络代理或编辑权限；环境不具备可写通道时只能交付离线修改稿。
 - 机械审计只覆盖可判定项；**报告完整性与逻辑论证依赖语义判断**，必须人工或模型复核。
