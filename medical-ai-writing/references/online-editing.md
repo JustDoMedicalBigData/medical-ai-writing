@@ -19,6 +19,42 @@
 - `/project/<id>/share#<token>` 这类分享链接在未登录时可能落到受限页；登录完成后再打开一次原链接，token 才会被处理并进入项目。判断可编辑仍以编辑器真实存在且可聚焦为准。
 - 把文件内容编码成 base64、经终端输出取用时，`+` 可能被输出管道改写为 `~`，解码失败。改用十六进制传递；脚本直接读文件则无此问题。
 
+## 写入顺序、上传、编译面板与快照回传（2026-12 定稿轮实测）
+
+以下要点来自一次端到端定稿轮（14 文件上传 → 编译修复 → 快照回收比对，全程在线通道）；同内核部署通常一致，仍以当前页面为准。
+
+**写入顺序（防错位与防旧缓冲）**
+
+- 从文件树点开目标文件后，CodeMirror 懒加载就绪前编辑器里可能还是上一个文件的内容。全选重写前必须确认编辑器第一行与目标文件匹配（如 `\section{Method}` ↔ `sec-method.tex`）；未确认就重写会把内容写进错误文件。
+- 分块 `insertText` 重写完成后等 ≥2.5 秒自动保存再 Recompile，否则编译用的还是旧缓冲；编译通过不代表写入内容是最新的——保存与编译分别验证。
+
+**文件上传（页面内通道）**
+
+- 页面 JS 不能读本地文件系统。批量上传本地文件时，在本机起一个带 CORS 头的静态服务器（`Access-Control-Allow-Origin: *` 等），在编辑器页面内 `fetch('http://127.0.0.1:<port>/<文件>')` 取内容；无 CORS 头会被浏览器拦截。
+- 上传模态框为 Uppy：触发按钮的 `aria-label` 可能为 **null**，按 `textContent` 匹配（如 `addAdd`）；页面里存在游离的 `input[type=file]`，用 `input.parentElement !== document.body` 过滤出模态框内的真实控件。
+- 注入方式：`new File(...)` + `DataTransfer` 赋给 `input.files`，`dispatchEvent(new Event('change', {bubbles: true}))`，随后在 Uppy 队列中确认目标文件已上传完成。
+
+**编译与日志面板**
+
+- Recompile 按可见文本 `/^recompile$/i` 匹配；编译状态轮询 `[role=status]` 元素，完成态形如 "Compile finished with N warnings"。
+- 日志/PDF 切换按 `textContent` 匹配 `View logs` / `Back to PDF`；Overfull/Underfull 盒子在日志面板显示为 **Info 级**条目、不计入 Warnings 计数，但版面验收（公式不超列宽等）必须逐条核对。
+
+**PDF 面板截图核验**
+
+- pdf.js 懒加载：远离视口的页渲染为空白/黑块。截图前对目标 `.pdfjs-viewer .page` 做 `scrollIntoView`，等 2–3.5 秒渲染，并校验最近可见页的 `dataset.pageNumber` 确实等于目标页再截图；直接设置外层容器 `scrollTop` 可能不生效（实测保持 0）。
+- 重编译后 PDF 视图常重置回第 1 页；逐页核验都要重新"定位 → 等待 → 校验页码 → 截图"，一次失败可重试定位。
+
+**服务端快照回传（zip → 本地比对）**
+
+- 在页面内 `fetch('/project/<id>/download/zip', {credentials: 'include'})` 取项目 zip（MB 级）；页面内转 base64 后**分块 POST** 回本机接收端（`?i=N` 编号，`i=0` 截断写、其后追加），本地解码后逐文件比对。
+- **已知陷阱（必读）**：`btoa(String.fromCharCode.apply(null, bytes.subarray(i, CHUNK)))` 中 CHUNK 不是 3 的倍数（如 32768）时，每块 base64 末尾自带 `=` padding；把各块编码结果直接拼接后整串解码会得到截断文件（实测 2 MB zip 只解出 32 KB，PK 头却正确）。修复二选一：编码端把 CHUNK 取 3 的倍数；或解码端按固定块长 `4*ceil(CHUNK/3)` 字符分段独立 `b64decode` 再拼接（段内合法 padding 不影响独立解码）。
+- Overleaf 上传时把文本文件行尾规范为 LF：本地 CRLF 与服务端 LF 的差异是上传通道的预期行为，比对时按"行尾规范化"归类，不误报为内容差异；二进制文件（如图 PDF）应逐字节一致。
+
+**权威源与快照回收**
+
+- 服务端 zip 是持久化事实的权威源。人工在网页上做过的修改（如作者行、表格调整）本地底稿里没有；同步方向必须是**服务端 → 本地**（用快照文件覆盖本地底稿），而不是本地旧版覆盖服务端。
+- 快照回收后做逐文件 MD5 比对，作为 `run.json` 的 `saved/verified` 证据；与"必须声明权威源"规则（修订闭环）配套使用。
+
 ## 链接线索与实际权限
 
 | 输入形式 | 初步线索 | 应核实的证据 |

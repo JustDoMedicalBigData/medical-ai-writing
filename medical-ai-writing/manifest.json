@@ -1,6 +1,6 @@
 {
   "name": "medical-ai-writing",
-  "version": "0.6.0",
+  "version": "0.7.1",
   "entrypoint": "SKILL.md",
   "check": "scripts/check_all.py",
   "language_scope": {
@@ -39,9 +39,10 @@
     "tests/draft 是撰写模式的回归夹具：脚手架输出必须 0 告警。",
     "入场门禁回归：demo-brief 必须稳定判为 partial（blocking=0，degraded=1×D1+4×D2），去掉 target 必须判为 blocked。",
     "latex_audit.py 有本组 2 处补丁（点目录 root、标识符缩写），SHA-256 见 THIRD-PARTY-NOTICES.md。",
-    "check_all 12 项：新增点目录审计、脚手架模板/排序/标签、缩写噪声、A5 语义回归。",
+    "check_all 13 项：新增点目录审计、脚手架模板/排序/标签、缩写噪声、A5 语义回归、A9 键级依据提示（刻画措辞 + 仅 .bib 证据）。",
     "模式 F（评分与期刊匹配）为会话执行的语义评审，无脚本；与模式 E 机械筛查分数不可互算。",
     "detect-suggest-fix.md 的 issue 扩展字段（original/evidence/suggestion/auto_fix_decision/verification）为 run.json 增量，summarize_run.py 不展示，须同步写入 reason。",
+    "0.7.1：online-editing.md 新增定稿轮实测要点（写入前首行确认、自动保存 ≥2.5s 再编译、Uppy 上传通道、日志/PDF 面板定位、pdf.js 懒加载截图核验、btoa 分块 padding 截断陷阱、行尾 LF 规范化、服务端快照权威源回收）。",
     "不得使用课程官方评测材料作为注入源。"
   ]
 }

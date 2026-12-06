@@ -23,7 +23,7 @@ python scripts/run_audit.py --root paper/ --json
 # 3) 自测：机械检出率 / 误报率 / 安全自动修复覆盖率
 python scripts/eval_local.py --dir . --report evals/eval-report.md
 
-# 4) 全包回归门禁（12 项，任一失败即退出非 0）
+# 4) 全包回归门禁（13 项，任一失败即退出非 0）
 python scripts/check_all.py --dir .
 
 # 5) 多维度打分
@@ -83,7 +83,7 @@ scripts/
   run_audit.py                 调 vendor 审计（自解析依赖；点目录可审计；空 root 退出 2）
   inject_errors.py             受控注入 → 注入稿 + answer.json
   eval_local.py                自测（自包含）
-  check_all.py                 全包回归门禁：12 项，任一失败即非 0 退出
+  check_all.py                 全包回归门禁：13 项，任一失败即非 0 退出
   score_paper.py               多维度打分
   summarize_run.py             由 run.json 生成报告与 diff
   vendor/{latex_audit,latex_edit}.py   vendor，MIT；latex_audit 有本组补丁（见 THIRD-PARTY-NOTICES.md）
@@ -109,11 +109,12 @@ evals/
 | 新增错误 | 0 | 修复后新出现的码 |
 | 语义类待审 | 3 | 需评审层或人工判定，**未自动评分** |
 
-上述数字由 `python scripts/check_all.py --dir .` 复核（12 项门禁）。缺答案、跑挂、
+上述数字由 `python scripts/check_all.py --dir .` 复核（13 项门禁）。缺答案、跑挂、
 或码数对不上时，脚本以非 0 退出，并把百分比记为「未评定」——**不报虚高的 100%**。
 
-其中第 9–12 项是流程回归：`demo-brief.json` 必须稳定判为 `partial`（阻塞 0、降级 1×`D1` + 4×`D2`），
-去掉 `target` 必须判为 `blocked`；`A5` 只在结论使用临床措辞且强度不足时触发；点目录下的 root
+其中第 9–13 项是流程回归：`demo-brief.json` 必须稳定判为 `partial`（阻塞 0、降级 1×`D1` + 4×`D2`），
+去掉 `target` 必须判为 `blocked`；`A5` 只在结论使用临床措辞且强度不足时触发；`A9` 只在刻画/比较措辞
+仅有 `.bib` 键级证据时提示补原文（有原文笔记时不触发）；点目录下的 root
 必须仍被审计；脚手架必须沿用模板的 class/作者并按 `target.sections` 排序；`A9`/`RQ1`/`A40`/`NVIDIA`
 不得被当作未定义缩写。
 

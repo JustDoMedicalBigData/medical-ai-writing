@@ -1,7 +1,7 @@
 ---
 name: medical-ai-writing
 description: "医学 AI 论文写作与审校 Skill：从研究材料撰写 LaTeX 稿件（claim–evidence 映射 + 脚手架），在线就地编辑 Overleaf/CSTCloud 项目或审查含 LaTeX 公式的文段并实改交付，另含受控错误注入、机械五维筛查与七维语义评分/期刊匹配等评测模式。"
-version: 0.6.0
+version: 0.7.0
 ---
 
 # 医学 AI 论文写作与审校（medical-ai-writing）
@@ -175,7 +175,7 @@ python scripts/inject_errors.py --src <clean.tex> --spec <spec.json> \
        --out <case.tex> --answer <expected.json>                # 模式 D
 python scripts/score_paper.py --root <file-or-dir> --out score.json --report score.md   # 模式 E
 python scripts/summarize_run.py <run.json> --out-dir <dir>   # 由记录生成报告与 diff
-python scripts/check_all.py --dir .                          # 全包回归门禁（12 项）
+python scripts/check_all.py --dir .                          # 全包回归门禁（13 项）
 python scripts/eval_local.py --dir . --report evals/eval-report.md   # 自测（不需要本仓库）
 ```
 

@@ -10,9 +10,10 @@ reproducible instead of a judgement call:
     blocked  (exit 2)  - required input missing; do not write prose
 
 The gate only checks what a machine can check: required fields, section/scope
-agreement, claim strength enums, duplicate ids, evidence paths, bib keys.  It
-never decides whether a source actually supports a sentence - that stays a
-human/agent judgement (see ``rules/intake.md``).
+agreement, claim strength enums, duplicate ids, evidence paths, bib keys, and
+an advisory when characterization/comparison wording is backed only by a
+`.bib` locator (A9).  It never decides whether a source actually supports a
+sentence - that stays a human/agent judgement (see ``rules/intake.md``).
 
 Brief schema extends the ``draft_scaffold.py`` one with intake fields::
 
@@ -59,6 +60,29 @@ PATHISH = re.compile(
 SPLIT_LOCATOR = re.compile(r"[\s，,;；、（）()\[\]【】]+")
 URLISH = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 BIB_ENTRY = re.compile(r"@\w+\s*\{\s*([^,\s]+)\s*,")
+
+# A9 词表：刻画/比较类表述通常需要原文（PDF/笔记）支撑，仅 .bib 键级依据时提示核对。
+# 面向英文稿件（与其它 keyword 类检查的语言范围一致）；大小写不敏感的子串匹配。
+CHARACTERIZATION_WORDS = (
+    "combine", "combines", "combined", "combining",
+    "propose", "proposes", "proposed",
+    "introduce", "introduces", "introduced",
+    "extend", "extends", "extended",
+    "outperform", "outperforms", "outperformed",
+    "superior", "surpass", "surpasses",
+    "improve over", "improves over", "improved over",
+    "state-of-the-art",
+    "first to",
+    "in contrast to",
+    "unlike",
+    "does not evaluate", "does not report", "does not consider",
+    "lacks",
+)
+
+
+def _characterizes_prior(text: str) -> bool:
+    lowered = text.lower()
+    return any(word in lowered for word in CHARACTERIZATION_WORDS)
 
 
 def _text(value: object) -> str:
@@ -307,6 +331,15 @@ def evaluate(
                     "A8",
                     f"{cid}：evidence 是内联描述（{_text(evidence)}），无法机器核验",
                     claim=cid,
+                )
+            elif head.lower().endswith(".bib") and _characterizes_prior(text):
+                _add(
+                    advisory,
+                    "A9",
+                    f"{cid} ({name})：刻画/比较表述的证据仅指向 .bib（键级依据，未提供原文）"
+                    "→ 建议补原文（PDF/笔记）或降为弱描述，否则按未核对处理",
+                    claim=cid,
+                    section=name,
                 )
 
         if not claims:

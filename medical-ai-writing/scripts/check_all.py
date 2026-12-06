@@ -22,6 +22,9 @@ Checks
     sections by `target.sections`, and use `sec:todo-*` labels.
 11. Identifier-like tokens (A9, RQ1, A40) and vendor names (NVIDIA) must not
     be reported as undefined acronyms.
+12. Intake A9: characterization/comparison wording backed only by a `.bib`
+    evidence locator must fire advisory A9 exactly once, while the same wording
+    backed by a content file must not.
 
 Usage:
     python scripts/check_all.py [--dir .]
@@ -271,6 +274,71 @@ def check_acronym_noise(root: Path) -> None:
     record("缩写噪声过滤", ok, f"{dict(codes)}")
 
 
+def check_intake_a9() -> None:
+    """A9 regression: characterization wording backed only by a `.bib` locator
+    must fire advisory A9 exactly once; the same wording backed by a content
+    file, and non-characterization wording on the same `.bib`, must not."""
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        (base / "refs.bib").write_text(
+            "@article{kara2024,\n  title={Soft Prior Diffusion Bridges},\n"
+            "  author={Kara, A. and Ozgun, R.},\n  year={2024}\n}\n",
+            encoding="utf-8",
+        )
+        (base / "paper-notes.md").write_text(
+            "Kara 2024 reading notes: combines a soft prior with recursive sampling;\n"
+            "outperforms pix2pix on tumor SSIM in their Table 2.\n",
+            encoding="utf-8",
+        )
+        wording = (
+            "Kara et al. combine a soft prior with recursive sampling and "
+            "outperform GAN baselines."
+        )
+        brief = {
+            "mode": "drafting",
+            "title": "A9 probe",
+            "language": "en",
+            "target": {"kind": "journal", "sections": ["Related Work"]},
+            "analysis_unit": "patient",
+            "citations": ["kara2024"],
+            "sections": [
+                {
+                    "name": "Related Work",
+                    "claims": [
+                        {
+                            "id": "K1",
+                            "text": wording,
+                            "evidence": "refs.bib",
+                            "strength": "comparative",
+                        },
+                        {
+                            "id": "K2",
+                            "text": wording,
+                            "evidence": "paper-notes.md",
+                            "strength": "comparative",
+                        },
+                        {
+                            "id": "K3",
+                            "text": "Diffusion bridge models are studied for medical image translation.",
+                            "evidence": "refs.bib",
+                            "strength": "descriptive",
+                        },
+                    ],
+                }
+            ],
+        }
+        path = base / "a9-brief.json"
+        path.write_text(json.dumps(brief, ensure_ascii=False), encoding="utf-8")
+        result = preflight.evaluate(path, root=base, bib=base / "refs.bib")
+    a9 = [item for item in result["advisory"] if item.get("code") == "A9"]
+    ok = len(a9) == 1
+    record(
+        "A9 键级依据提示",
+        ok,
+        f"A9 命中 {len(a9)} 次（期望 1：K1 仅 .bib 触发；K2 有原文笔记、K3 无刻画措辞不触发）",
+    )
+
+
 def check_negative(root: Path) -> None:
     spec_path = root / "tests" / "specs" / "consistency-001.json"
     if not spec_path.exists():
@@ -305,6 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     check_eval(root)
     check_negative(root)
     check_preflight(root)
+    check_intake_a9()
     check_hidden_root(root)
     check_scaffold_template(root)
     check_acronym_noise(root)
