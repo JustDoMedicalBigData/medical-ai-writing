@@ -1,6 +1,6 @@
 {
   "name": "medical-ai-writing",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "entrypoint": "SKILL.md",
   "check": "scripts/check_all.py",
   "language_scope": {
@@ -13,7 +13,8 @@
     {"id": "B", "name": "论文修改润色", "entry": "references/online-editing.md", "script": null},
     {"id": "C", "name": "文段审查", "entry": "rules/medical-ai-review.md", "script": "scripts/run_audit.py"},
     {"id": "D", "name": "错误注入", "entry": "tests/specs", "script": "scripts/inject_errors.py"},
-    {"id": "E", "name": "多维度打分", "entry": "rules/scoring-rubric.md", "script": "scripts/score_paper.py"}
+    {"id": "E", "name": "多维度打分", "entry": "rules/scoring-rubric.md", "script": "scripts/score_paper.py"},
+    {"id": "F", "name": "评分与期刊匹配", "entry": "references/scoring-and-journal-fit.md", "script": null}
   ],
   "case_glob": "tests/cases/*.tex",
   "expected_dir": "tests/expected",
@@ -39,6 +40,8 @@
     "入场门禁回归：demo-brief 必须稳定判为 partial（blocking=0，degraded=1×D1+4×D2），去掉 target 必须判为 blocked。",
     "latex_audit.py 有本组 2 处补丁（点目录 root、标识符缩写），SHA-256 见 THIRD-PARTY-NOTICES.md。",
     "check_all 12 项：新增点目录审计、脚手架模板/排序/标签、缩写噪声、A5 语义回归。",
+    "模式 F（评分与期刊匹配）为会话执行的语义评审，无脚本；与模式 E 机械筛查分数不可互算。",
+    "detect-suggest-fix.md 的 issue 扩展字段（original/evidence/suggestion/auto_fix_decision/verification）为 run.json 增量，summarize_run.py 不展示，须同步写入 reason。",
     "不得使用课程官方评测材料作为注入源。"
   ]
 }

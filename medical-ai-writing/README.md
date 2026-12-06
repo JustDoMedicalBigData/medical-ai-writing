@@ -4,7 +4,7 @@
 并把"我改了多少"讲成**可复核的数字**。
 
 适用于：从实验材料起草 LaTeX 章节、Overleaf / CSTCloud 在线项目的就地改稿、含 LaTeX 公式的孤立文段审查、
-自造评测用例、以及稿件多维度打分。
+自造评测用例、稿件机械五维筛查，以及七维语义评分与期刊录用机会估计。
 
 ## 30 秒上手
 
@@ -39,7 +39,7 @@ python scripts/inject_errors.py \
 
 依赖：Python 3.9+，**仅标准库**，无网络、无 TeX。
 
-## 五种模式
+## 六种模式
 
 | 模式 | 输入 | 产出 | 入口 |
 |---|---|---|---|
@@ -48,6 +48,7 @@ python scripts/inject_errors.py \
 | C 文段审查 | 一段含 LaTeX 公式的文本 | 审查报告 + 完整修改稿 + summary | 同上 |
 | D 错误注入 | 干净源稿 + 注入规格 | 注入稿 + `answer.json` | `scripts/inject_errors.py` |
 | E 多维度打分 | `.tex` 文件或目录 | `score.json` + 评语 | `scripts/score_paper.py` |
+| F 评分与期刊匹配 | 项目链接 / 本地稿 +（可选）目标期刊 | `scoring_report.md` + 七维评分表（可选含修改与复评） | `references/scoring-and-journal-fit.md`（会话执行，无脚本） |
 
 模式 A **只写证据支撑得住的句子**：每条主张先登记 `id / text / evidence / strength`，
 缺证据的输出 `[UNCONFIRMED: ...]`，不代跑实验、不编造数字与文献。
@@ -59,7 +60,7 @@ python scripts/inject_errors.py \
 ## 目录结构
 
 ```
-SKILL.md                       入口：五种模式、两套闭环、局限声明
+SKILL.md                       入口：六种模式、两套闭环、局限声明
 manifest.json                  用例入口、指标口径、模式清单、合规声明
 README.md                      本文件
 rules/
@@ -68,10 +69,12 @@ rules/
   medical-ai-review.md         三层语义检查（完整性 / 论证 / 一致性）
   latex-workflow.md            LaTeX 写作流程与交付物
   consistency.md               28 个机械错误码 + 安全修复边界
-  scoring-rubric.md            5 维打分锚点与使用规则
+  scoring-rubric.md            5 维机械筛查锚点与使用规则（模式 E）
   group-style.md               本组术语、数值、主张强度约定
 references/
-  online-editing.md            唯一 Overleaf 通道：权限四态 / 读写 / 保存 / 编译
+  online-editing.md            唯一 Overleaf 通道：权限四态 / 读写 / 保存 / 编译 + CM6 实测要点
+  detect-suggest-fix.md        修订闭环细则：双向分流 / issue 字段 / 回改与停止条件
+  scoring-and-journal-fit.md   七维语义评分与期刊录用机会（模式 F）
   records-and-evaluation.md    run.json / judgments.json / summary 格式
   provenance.md                来源、许可、本组改动（课程要求）
 scripts/
@@ -146,7 +149,7 @@ evals/
 2. **不提供**账号、口令、网络代理或编辑权限；环境不可写时只能交付离线修改稿。
 3. 机械层只看 28 类可判定问题；**报告完整性与逻辑论证靠语义判断**，必须人工或评审层复核。
 4. 文段级审查不认证"全文一致"，只覆盖已提供材料及可取得的上下文。
-5. 打分是启发式筛查，**不是**同行评审结论，也不能换算成"修好了百分之多少"。
+5. 打分是启发式筛查，**不是**同行评审结论，也不能换算成"修好了百分之多少"。模式 F 的七维评分为语义评审，锚点约束但不消除主观性；期刊录用概率默认未校准主观区间，无可辩护依据时写"不可估计"。
 6. **语言范围**：机械审计（28 码）与打分的 4 个关键词维度只支持**英文**稿件；
    中文稿只对确定性一致性维度评分，其余标「不适用」而不是 0 分。
 7. 不生成 DOI、作者、注册号或临床事实；缺证据一律标待核实。
@@ -160,6 +163,8 @@ evals/
   `latex_audit.py` 有本组 2 处补丁（点目录 root、标识符缩写），`latex_edit.py` 原样 vendor。
 - `rules/medical-ai-review.md`、`rules/latex-workflow.md`、`references/online-editing.md`、
   `references/records-and-evaluation.md`、`scripts/summarize_run.py`：本组 `overleaf-medical-ai-editor` skill 原样复用。
+- `references/detect-suggest-fix.md`、`references/scoring-and-journal-fit.md`：
+  同上 skill 的后续维护版（2026-12，新增修改闭环与评分功能），链接改写后纳入；七维量表借鉴 ARS academic-paper-reviewer，改每维 10 分数值制。
 - 其余文件（`SKILL.md`、`consistency.md`、`scoring-rubric.md`、`group-style.md`、4 个脚本、`tests/`）为本组原创。
 
 逐项来源、SHA-256 与改动清单见 `references/provenance.md`。

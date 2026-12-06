@@ -9,10 +9,12 @@
 | `scripts/vendor/latex_audit.py` | AutoSci 工作区 `tools/latex_audit.py`（OmegaWiki Contributors） | MIT（仓库根 `LICENSE`） | 本组 2 处补丁：点目录 root 可审计；`A9`/`RQ1`/`A40` 等标识符与 `NVIDIA` 不计入缩写检查。SHA-256 `9C2BB2E8…77F1` |
 | `scripts/vendor/latex_edit.py` | AutoSci 工作区 `tools/latex_edit.py` | MIT | **无**，原样 vendor。SHA-256 `7AD9C3FD…78493` |
 | `scripts/summarize_run.py` | 本组 `overleaf-medical-ai-editor` skill 的 `scripts/summarize_run.py` | 本组自有 | **无**，原样复制。SHA-256 `2D45A196…1F6F` |
-| `references/online-editing.md` | 同上 skill 的 `references/online-editing.md` | 本组自有 | **无**，原样复制 |
+| `references/online-editing.md` | 同上 skill 的 `references/online-editing.md` | 本组自有 | 原样复制；2026-12 追加「编辑器实测要点（CodeMirror 6 类）」一节（虚拟化读回、文档级命令写入、服务端 zip 校验等实测经验），其余未动 |
 | `references/records-and-evaluation.md` | 同上 | 本组自有 | **无**，原样复制 |
 | `rules/medical-ai-review.md` | 同上 skill 的 `references/medical-ai-review.md` | 本组自有 | 仅移动位置（`references/` → `rules/`），内容不动 |
 | `rules/latex-workflow.md` | 同上 skill 的 `references/latex-workflow.md` | 本组自有 | 仅移动位置，内容不动 |
+| `references/detect-suggest-fix.md` | 同上 skill 后续维护版（2026-12，团队同学新增修改闭环功能）的 `references/detect-suggest-fix.md` | 本组自有 | 链接改写为包内路径（`../rules/medical-ai-review.md`、`online-editing.md`、`records-and-evaluation.md`），显式命名 `summarize_run.py`；其余原样。SHA-256 `B39AB128…5FC6` |
+| `references/scoring-and-journal-fit.md` | 同上 skill 后续维护版的 `references/scoring-and-journal-fit.md` | 本组自有 | 新增与模式 E 机械筛查的分工段落及包内链接；其余原样（量表借鉴 ARS academic-paper-reviewer 七维，改每维 10 分数值制，非 ARS 官方制度）。SHA-256 `34EBE2DE…84EF` |
 
 > `overleaf-medical-ai-editor` 是本组在 AutoSci 工作区内维护的 skill（位于 `.opencode/skills/`），
 > 不是上游开源组件；其内容的知识来源为通用 LaTeX 写作规范与本组投稿经验，不含第三方代码。
