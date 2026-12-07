@@ -55,6 +55,43 @@
 - 服务端 zip 是持久化事实的权威源。人工在网页上做过的修改（如作者行、表格调整）本地底稿里没有；同步方向必须是**服务端 → 本地**（用快照文件覆盖本地底稿），而不是本地旧版覆盖服务端。
 - 快照回收后做逐文件 MD5 比对，作为 `run.json` 的 `saved/verified` 证据；与"必须声明权威源"规则（修订闭环）配套使用。
 
+## 同步停滞、主文档切换与告警溯源（2026-12 补充材料轮实测）
+
+以下要点来自补充材料轮（新建 `supplementary.tex` + 6 张 PNG 上传 + 布局告警溯源）；同内核部署通常一致，仍以当前页面为准。
+
+**同步停滞的根因与判据（最重要）**
+
+- 桌面浏览器窗口被最小化/完全遮挡时：`document.hasFocus()` 为 false，页面 **requestAnimationFrame 停摆** → Overleaf 的保存管线（依赖 rAF 的 flush）停摆，编辑器 DOM 显示新内容但**服务端迟迟不落库**；同时 pdf.js 的 canvas/textLayer 不渲染、`browser.screenshot` 报 "needs a visible tab"。页内 `setTimeout` 不受影响（分块写入照常完成），这会制造"内容已写入"的假象。
+- 判据：编译多次"成功"但 raw log 的 Overfull/Underfull 数值跨多次写入**完全不变**（连小数位都一致）→ 编译跑的是同一份旧源码 → 写入未落库。此时不要继续改源码或重复编译，先解决同步。
+- 化解：把浏览器窗口调到前台（页面内 `window.focus()` 无效时，用 `browser.tabs.focus` 或人工点击窗口）。前台化后挂起变更**延迟落地**（实测数分钟后才生效），恢复的标志是重载页面后编辑器显示的就是最新内容。
+- 对账唯一准绳：服务端 zip。编辑器 DOM、保存指示器（新 UI 可能根本不出现）、日志时间戳都不能单独证明落库；任何"已保存"结论都要等 zip 比对确认。
+
+**微小编辑的大坑（真实事故）**
+
+- 用 `selectAll` + `insertText('\n')` "触发保存"会把**整个文档替换成一个换行**（selectAll 是真实生效的）。对已写入的文档做单点修改或触发同步，一律用切换文件（离开文档会触发 flush）、重载页面或无害追加；绝不在含 `selectAll` 的路径上做微小编辑。
+
+**主文档（root doc）切换**
+
+- Settings 面板的 "Main document" select 用 React native setter + `change` 事件**可能静默不生效**：select 显示值已变、编译却仍用旧主文档（编译请求体才是事实）。
+- 可靠通道：页面内 `POST /project/<id>/settings`，JSON body 用键 `rootDocId`（不是 `rootDoc_id`，后者报 400 Unrecognized key），头部带 `X-CSRF-TOKEN`（取自 `meta[name="ol-csrfToken"]`），返回 204 即生效。`PATCH /project/<id>` 不存在（404）。
+- 改完**重载页面**让客户端从服务器取真值；编译前用请求体捕获确认。
+
+**编译请求体捕获（诊断主文档/同步问题）**
+
+- 在页面内 monkey-patch `window.fetch`（保存原函数，过滤 URL 含 `/compile` 或 `/settings`，记录 `init.body`），点击 Recompile 后读取捕获列表。POST `/project/<id>/compile` 的 body 含 `rootDoc_id` 与 `rootResourcePath`，直接证明本次编译的主文档，终结"到底编译的哪个文件"的猜测。
+- 编译状态与日志面板都可能滞后：`[role=status]`/`.visually-hidden` 的 "Compile finished" 可能是上一次的结果；主文档切换后日志面板条目可能仍引用旧文档。用 PDF 页数（main=13 页 vs supplementary=8 页）与日志条目引用的文件名交叉判别；PDF 视图在 async 编译下可能延迟刷新，必要时再点一次 Recompile。
+
+**布局告警的类伪影判定法**
+
+- 告警数值跨内容版本**完全不变**（如图高 0.92→0.84 后 vbox 仍 16.5621pt）→ 该告警与被改内容无关，另有固定几何来源。
+- 对照基线文档：基线（main.tex，已接受 2 warnings）出现**同值同源**条目（如 `Overfull \hbox (295.0pt)` + `Overfull \vbox (16.5621pt)`，均 "while \output is active"）→ 判定为模板/首页装配类伪影（ieeecolor titlepage header 的 tabular 43pt+42pc=547pt 出现在 21pc hsize，547−252=295.0），接受不改、在 run.json 里记录为 accepted issue，不要为消除它反复改源码。
+
+**docId 与快照回传改良**
+
+- 文件树 li 的 React fiber（`__reactFiber$*` key）沿 `return` 上溯数层，可读到 `{name, id}` props：得到每个文件的 docId（如 main.tex ↔ `6b155e…`），无需依赖任何私有 API。
+- zip 回收改良：页面内 `fetch('/project/<id>/download/zip')` → `arrayBuffer` → **二进制分块 POST**（512 KB/块）回本机接收端，**无需 base64**（从根上避开 btoa padding 截断陷阱）；9.26 MB / 18 块实测顺利。
+- 大 zip 下载会超过 evaluate 的 60 秒上限：用两段式——先在页面内异步启动 fetch 并把 `ArrayBuffer` 暂存到 `window.__zipBuf`（evaluate 立即返回），再另起一次 evaluate 轮询到就绪后做分块 POST。
+
 ## 链接线索与实际权限
 
 | 输入形式 | 初步线索 | 应核实的证据 |

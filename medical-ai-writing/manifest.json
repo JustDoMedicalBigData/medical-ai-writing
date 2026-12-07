@@ -1,6 +1,6 @@
 {
   "name": "medical-ai-writing",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "entrypoint": "SKILL.md",
   "check": "scripts/check_all.py",
   "language_scope": {
